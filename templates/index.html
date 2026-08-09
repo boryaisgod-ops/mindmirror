@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindMirror AI - Предсказатель состояния</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #f4f7f9; }
+        .container { max-width: 800px; margin: 40px auto; }
+        .card { border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border-radius: 20px; }
+        .ai-response { font-size: 1.2rem; font-weight: 500; padding: 20px; border-radius: 15px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card p-4">
+            <div class="text-center mb-4">
+                <span class="badge bg-dark mb-2">🧠 MindMirror AI</span>
+                <h2 class="fw-bold">Ваш AI-ассистент ментального здоровья</h2>
+                <p class="text-muted">Каждый день отвечайте на 3 вопроса. AI отследит динамику и предскажет риск выгорания за 2 недели.</p>
+            </div>
+
+            <div class="mb-4 p-4 bg-light rounded-4">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Сколько часов вы спали? (0-10)</label>
+                    <input type="range" class="form-range" id="sleep" min="0" max="10" step="0.5" value="7">
+                    <div class="d-flex justify-content-between"><span>0</span><span id="sleep_val">7</span><span>10</span></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Уровень стресса сегодня? (0-10)</label>
+                    <input type="range" class="form-range" id="stress" min="0" max="10" step="0.5" value="5">
+                    <div class="d-flex justify-content-between"><span>Нет стресса</span><span id="stress_val">5</span><span>Критический</span></div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Сколько важных задач вы сделали? (0-10)</label>
+                    <input type="range" class="form-range" id="tasks" min="0" max="10" step="0.5" value="6">
+                    <div class="d-flex justify-content-between"><span>0</span><span id="tasks_val">6</span><span>10</span></div>
+                </div>
+                <button onclick="checkHealth()" class="btn btn-dark w-100 py-2 mt-3 fw-bold">🧘 Запустить AI-анализ</button>
+            </div>
+
+            <div id="result_container" class="d-none">
+                <div class="ai-response" id="result_text">Ждем данных...</div>
+                <div class="text-center mt-2 small text-muted">
+                    <span>Оценка AI: <span id="result_score" class="fw-bold">0</span> из 10</span>
+                </div>
+            </div>
+
+            <hr class="my-4">
+            <div class="text-center">
+                <p class="fw-bold small text-muted">Версия для бизнеса: минимизируйте выгорание сотрудников</p>
+                <a href="/dashboard" class="btn btn-primary w-50">🎯 Демо для HR-директоров</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Обновление ползунков
+        document.getElementById('sleep').addEventListener('input', function() {
+            document.getElementById('sleep_val').innerText = this.value;
+        });
+        document.getElementById('stress').addEventListener('input', function() {
+            document.getElementById('stress_val').innerText = this.value;
+        });
+        document.getElementById('tasks').addEventListener('input', function() {
+            document.getElementById('tasks_val').innerText = this.value;
+        });
+
+        async function checkHealth() {
+            const sleep = document.getElementById('sleep').value;
+            const stress = document.getElementById('stress').value;
+            const tasks = document.getElementById('tasks').value;
+
+            document.getElementById('result_container').classList.remove('d-none');
+            document.getElementById('result_text').innerHTML = '🤖 AI обрабатывает ваши данные...';
+            document.getElementById('result_text').className = 'ai-response text-center';
+
+            try {
+                const response = await fetch('/api/health_check', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        'session_id': 'demo_user',
+                        'sleep': sleep,
+                        'stress': stress,
+                        'tasks': tasks
+                    })
+                });
+                const data = await response.json();
+                
+                let color = 'text-secondary';
+                let bg = 'bg-light';
+                if (data.status === 'danger') { color = 'text-danger'; bg = 'bg-danger bg-opacity-10'; }
+                else if (data.status === 'warning') { color = 'text-warning'; bg = 'bg-warning bg-opacity-10'; }
+                else if (data.status === 'success') { color = 'text-success'; bg = 'bg-success bg-opacity-10'; }
+
+                document.getElementById('result_text').innerHTML = data.message;
+                document.getElementById('result_text').className = `ai-response ${bg} ${color}`;
+                document.getElementById('result_score').innerText = data.score;
+
+            } catch (error) {
+                document.getElementById('result_text').innerHTML = 'Ошибка соединения с AI-сервером. Перезагрузите страницу.';
+                document.getElementById('result_text').className = 'ai-response bg-danger bg-opacity-10 text-danger';
+            }
+        }
+    </script>
+</body>
+</html>

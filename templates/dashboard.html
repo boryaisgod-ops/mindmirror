@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindMirror B2B - Панель HR</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #f4f7f9; }
+        .dashboard-card { max-width: 1000px; margin: 40px auto; border-radius: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.05); padding: 30px; }
+        .critical { background: #ffe6e6; border-left: 5px solid #dc3545; }
+        .warning { background: #fff9e6; border-left: 5px solid #ffc107; }
+        .normal { background: #f0fdf4; border-left: 5px solid #198754; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="dashboard-card bg-white">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h3 class="fw-bold mb-0">📊 AI-мониторинг персонала</h3>
+                    <small class="text-muted">Компания: "ТехноСтарт" / Отдел разработки</small>
+                </div>
+                <a href="/" class="btn btn-outline-secondary btn-sm">← К пользователю</a>
+            </div>
+
+            <div class="alert alert-primary text-center mb-4">
+                <strong>💡 Презентация для инвесторов:</strong> Сервис оценивает психологическое состояние каждого сотрудника в реальном времени. Это снижает текучку кадров на 30% в год.
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Сотрудник</th>
+                            <th>Отдел</th>
+                            <th>AI-балл (0-10)</th>
+                            <th>Статус</th>
+                            <th>Рекомендация AI</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for emp in employees %}
+                        <tr class="{% if emp.status == '⚡ КРИТИЧНО!' %}critical{% elif emp.status == '📉 Спад' %}warning{% else %}normal{% endif %}">
+                            <td class="fw-bold">{{ emp.name }}</td>
+                            <td>{{ emp.department }}</td>
+                            <td>{{ emp.score }}</td>
+                            <td>
+                                <span class="badge {% if emp.status == '⚡ КРИТИЧНО!' %}bg-danger{% elif emp.status == '📉 Спад' %}bg-warning text-dark{% else %}bg-success{% endif %}">
+                                    {{ emp.status }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if emp.status == '⚡ КРИТИЧНО!' %}
+                                    <button class="btn btn-sm btn-danger">Срочный отпуск</button>
+                                {% elif emp.status == '📉 Спад' %}
+                                    <button class="btn btn-sm btn-outline-warning">Назначить ментора</button>
+                                {% else %}
+                                    <span class="text-muted">Без вмешательства</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-4 p-3 border rounded-3 text-center bg-light">
+                <h5 class="fw-bold mb-2">🚀 Хотите внедрить это в вашей компании?</h5>
+                <p class="small text-muted mb-2">Интеграция с вашей CRM, ежедневные отчеты AI и система геймификации для сотрудников.</p>
+                <button class="btn btn-success px-4" onclick="alert('В коммерческой версии здесь будет форма сбора заявок на пробный период для HR-отделов!')">
+                    ✉️ Оставить заявку на внедрение
+                </button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
